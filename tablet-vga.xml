@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <config xmlns="http://www.linphone.org/xsds/lpconfig.xsd">
   <section name="video">
-    <entry name="size" overwrite="true">svga</entry>
+    <entry name="size" overwrite="true">vga</entry>
     <entry name="preset" overwrite="true">default</entry>
   </section>
   <section name="net">
-    <entry name="upload_bw" overwrite="true">1200</entry>
+    <entry name="upload_bw" overwrite="true">1000</entry>
     <entry name="download_bw" overwrite="true">0</entry>
   </section>
   <section name="video_codec_0">

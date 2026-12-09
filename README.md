@@ -10,7 +10,7 @@ Panggilan: **signage → tablet operator**, lewat server SIP lokal. Codec video:
 |---|---|---|
 | `tablet.xml` | Tablet operator (Redmi Pad 2 Pro) | Kirim 720p, maksimal 1000 kbps |
 | `signage.xml` | Digital signage | Kirim VGA (640×480), maksimal 800 kbps |
-| `tablet-cadangan.xml` | Tablet operator | Kirim 600×800, maksimal 1200 kbps. Pakai **hanya kalau** layar signage masih sering berkedip hijau atau video terasa lag dengan `tablet.xml` |
+| `tablet-vga.xml` | Tablet operator | Kirim VGA (480×640), maksimal 1000 kbps. Gambar kurang tajam tapi **pasti tanpa kedip hijau**. Pakai kalau kedip hijau dengan `tablet.xml` mengganggu |
 
 Signage sengaja dibuat VGA. Kalau signage juga kirim 720p, chip-nya kewalahan dan layar sering berkedip hijau.
 
@@ -26,10 +26,12 @@ Signage:
 https://raw.githubusercontent.com/johanesbrian/vcs-bth-config/main/signage.xml
 ```
 
-Cadangan tablet:
+Tablet versi VGA (tanpa kedip hijau):
 ```
-https://raw.githubusercontent.com/johanesbrian/vcs-bth-config/main/tablet-cadangan.xml
+https://raw.githubusercontent.com/johanesbrian/vcs-bth-config/main/tablet-vga.xml
 ```
+
+Catatan: resolusi 600×800 (svga) **tidak didukung kamera tablet**. Video operator jadi tidak terkirim sama sekali (statistik ↑ 0x0), jadi jangan dipakai.
 
 ## Cara pasang (Linphone 6)
 
