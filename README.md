@@ -8,9 +8,10 @@ Panggilan: **signage → tablet operator**, lewat server SIP lokal. **Setting fi
 
 | File | Dipasang di | Isi |
 |---|---|---|
-| `tablet.xml` | Tablet operator (Redmi Pad 2 Pro) | Kirim 720p, maksimal 1000 kbps |
+| `tablet-720-vp8.xml` | Tablet operator (Redmi Pad 2 Pro) | **Dipakai.** Kirim 720p via VP8, maksimal 1000 kbps. Tanpa kedip hijau |
+| `tablet.xml` | Tablet operator | Kirim 720p via H264. Kedip hijau sesekali di signage. Jangan dipakai kecuali box signage sudah diganti |
 | `signage.xml` | Digital signage | Kirim VGA (640×480), maksimal 800 kbps |
-| `tablet-vga.xml` | Tablet operator | Kirim VGA (480×640), maksimal 1000 kbps. Gambar kurang tajam tapi **paling aman dari kedip hijau** (kondisi awal, sebelum 720p, tidak ada kedip hijau). Pakai kalau kedip hijau dengan `tablet.xml` mengganggu |
+| `tablet-vga.xml` | Tablet operator | Kirim VGA (480×640), maksimal 1000 kbps. Gambar kurang tajam tapi **paling aman dari kedip hijau** (kondisi awal, sebelum 720p, tidak ada kedip hijau). Cadangan terakhir kalau `tablet-720-vp8.xml` bermasalah |
 
 Signage sengaja dibuat VGA. Kalau signage juga kirim 720p, chip-nya kewalahan dan layar sering berkedip hijau.
 
