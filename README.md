@@ -10,7 +10,7 @@ Panggilan: **signage → tablet operator**, lewat server SIP lokal. Codec video:
 |---|---|---|
 | `tablet.xml` | Tablet operator (Redmi Pad 2 Pro) | Kirim 720p, maksimal 1000 kbps |
 | `signage.xml` | Digital signage | Kirim VGA (640×480), maksimal 800 kbps |
-| `tablet-vga.xml` | Tablet operator | Kirim VGA (480×640), maksimal 1000 kbps. Gambar kurang tajam tapi **pasti tanpa kedip hijau**. Pakai kalau kedip hijau dengan `tablet.xml` mengganggu |
+| `tablet-vga.xml` | Tablet operator | Kirim VGA (480×640), maksimal 1000 kbps. Gambar kurang tajam tapi **paling aman dari kedip hijau** (kondisi awal, sebelum 720p, tidak ada kedip hijau). Pakai kalau kedip hijau dengan `tablet.xml` mengganggu |
 
 Signage sengaja dibuat VGA. Kalau signage juga kirim 720p, chip-nya kewalahan dan layar sering berkedip hijau.
 
