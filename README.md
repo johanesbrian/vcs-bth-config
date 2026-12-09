@@ -2,7 +2,7 @@
 
 Setting Linphone untuk Virtual Customer Service (kiosk digital signage) di Bandara Batam.
 
-Panggilan: **signage → tablet operator**, lewat server SIP lokal. Codec video: **H264** (H265 dan AV1 dimatikan, karena signage tidak bisa memutarnya dan layar jadi hitam).
+Panggilan: **signage → tablet operator**, lewat server SIP lokal. **Setting final yang dipakai: tablet `tablet-720-vp8.xml` + ketiga signage `signage.xml`.** Video operator dikirim 720p dengan codec **VP8**, karena chip H264 di signage menimbulkan kedip hijau di 720p. H265 dan AV1 dimatikan, karena signage tidak bisa memutarnya dan layar jadi hitam.
 
 ## File
 
@@ -18,7 +18,7 @@ Signage sengaja dibuat VGA. Kalau signage juga kirim 720p, chip-nya kewalahan da
 
 Tablet:
 ```
-https://raw.githubusercontent.com/johanesbrian/vcs-bth-config/main/tablet.xml
+https://raw.githubusercontent.com/johanesbrian/vcs-bth-config/main/tablet-720-vp8.xml
 ```
 
 Signage:
@@ -40,7 +40,7 @@ Catatan: resolusi 600×800 (svga) **tidak didukung kamera tablet**. Video operat
 3. Paste URL yang sesuai di **Remote provisioning URL**, lalu tap **Download & apply**.
 4. Force stop Linphone (App info → Force stop), lalu buka lagi.
 5. Telepon dari signage ke tablet. Di tablet, tap **ikon sinyal (kanan atas)** untuk membuka statistik. Hasil yang benar:
-   - Codec: **H264**
+   - Codec: **VP8**
    - Resolution: **↑ 720×1280, ↓ 640×480**
    - Bandwidth ↑ sekitar **1000 kbps**
    - Loss rate **0%**
