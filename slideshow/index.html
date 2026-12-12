@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VCS Hang Nadim - Slideshow</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0A2A57; overflow: hidden; cursor: none; }
+  .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain;
+           opacity: 0; transition: opacity 0.9s ease; }
+  .slide.show { opacity: 1; }
+  #msg { position: absolute; left: 6%; right: 6%; top: 40%; color: #fff; font: 600 3vh/1.4 sans-serif;
+         text-align: center; display: none; }
+  #calling { position: absolute; inset: 0; background: rgba(10,42,87,0.92); color: #fff; display: none;
+             align-items: center; justify-content: center; flex-direction: column; font: 600 5vh/1.3 sans-serif; text-align: center; }
+  #calling small { font-weight: 400; font-size: 2.6vh; color: #B9CBE3; margin-top: 2vh; }
+  #keytest { position: absolute; left: 0; right: 0; bottom: 0; background: #000c; color: #19B1C2;
+             font: 600 3vh/1.5 monospace; padding: 2vh; display: none; white-space: pre; }
+</style>
+</head>
+<body>
+<div id="msg"></div>
+<div id="calling">Menghubungkan ke petugas...<small>Connecting you to our officer...</small></div>
+<div id="keytest"></div>
+<script>
+/* =========================================================================
+   PENGATURAN (ubah di sini)
+   ========================================================================= */
+const CONFIG = {
+  // Alamat SIP tablet operator. Ganti 222 dan IP server SIP sesuai akun Linphone tablet.
+  CALL_URI: "sip:222@192.168.1.10",
+
+  // Lama tiap slide tampil (detik)
+  SLIDE_SECONDS: 10,
+
+  // Kode tombol (event.code atau event.key) untuk MENELEPON dan MENUTUP.
+  // Cari kodenya dengan membuka index.html?test lalu tekan tombolnya.
+  // Kalau CALL_KEYS dibiarkan kosong, tombol apa pun (kecuali HANGUP_KEYS) akan menelepon.
+  CALL_KEYS: [],
+  HANGUP_KEYS: [],
+
+  // Daftar slide = file PNG hasil download dari Canva, disimpan di folder "slides".
+  // from/to: tanggal tampil. "MM-DD" = tiap tahun, "YYYY-MM-DD" = tahun tertentu.
+  // Tanggal Imlek/Idulfitri/Iduladha berubah tiap tahun: cek dan perbarui setiap tahun.
+  SLIDES: [
+    { file: "slides/1.png", name: "Utama" },
+    { file: "slides/2.png", name: "Info layanan" },
+    { file: "slides/3.png", name: "Wi-Fi", enabled: false },          // nyalakan setelah nama Wi-Fi diisi di Canva
+    { file: "slides/4.png", name: "Natal",      from: "12-15", to: "12-27" },
+    { file: "slides/5.png", name: "Tahun Baru", from: "12-28", to: "01-07" },
+    { file: "slides/6.png", name: "Imlek",      from: "2027-01-30", to: "2027-02-13" },
+    { file: "slides/7.png", name: "Idulfitri",  from: "2027-03-03", to: "2027-03-24" },
+    { file: "slides/8.png", name: "Iduladha",   from: "2027-05-10", to: "2027-05-24" },
+    { file: "slides/9.png", name: "HUT RI",     from: "08-01", to: "08-31" },
+  ],
+
+  // Slide utama diselipkan di antara slide lain supaya instruksi tombol sering terlihat.
+  REPEAT_MAIN_EVERY: 2,
+};
+/* ========================================================================= */
+
+const testMode = location.search.includes("test");
+const kt = document.getElementById("keytest");
+if (testMode) { kt.style.display = "block"; kt.textContent = "MODE TES: tekan tombol untuk melihat kodenya"; }
+
+function inWindow(s, now) {
+  if (s.enabled === false) return false;
+  if (!s.from || !s.to) return true;
+  const ymd = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+  const md = (now.getMonth() + 1) * 100 + now.getDate();
+  const parse = (t) => t.replace(/-/g, "") * 1;
+  if (s.from.length === 10) return ymd >= parse(s.from) && ymd <= parse(s.to);
+  const a = parse(s.from), b = parse(s.to);
+  return a <= b ? (md >= a && md <= b) : (md >= a || md <= b);   // mis. 12-28 s/d 01-07
+}
+
+function playlist() {
+  const now = new Date();
+  const active = CONFIG.SLIDES.filter((s) => inWindow(s, now));
+  const main = active[0] && active[0] === CONFIG.SLIDES[0] ? active[0] : null;
+  const rest = main ? active.slice(1) : active;
+  if (!main) return rest;
+  const out = [main];
+  rest.forEach((s, i) => { out.push(s); if ((i + 1) % CONFIG.REPEAT_MAIN_EVERY === 0 && i < rest.length - 1) out.push(main); });
+  return out;
+}
+
+const imgs = new Map();
+function getImg(file) {
+  if (!imgs.has(file)) {
+    const im = document.createElement("img");
+    im.className = "slide"; im.src = file; im.alt = "";
+    im.onerror = () => { im.dataset.bad = "1"; };
+    document.body.insertBefore(im, document.getElementById("msg"));
+    imgs.set(file, im);
+  }
+  return imgs.get(file);
+}
+
+let list = [], idx = -1, current = null;
+function next() {
+  list = playlist();
+  CONFIG.SLIDES.forEach((s) => getImg(s.file));       // preload
+  const good = list.filter((s) => getImg(s.file).dataset.bad !== "1");
+  const msg = document.getElementById("msg");
+  if (!good.length) {
+    msg.style.display = "block";
+    msg.textContent = "Belum ada slide. Simpan PNG dari Canva di folder 'slides' dengan nama 1.png, 2.png, dst.";
+    return;
+  }
+  msg.style.display = "none";
+  idx = (idx + 1) % good.length;
+  const im = getImg(good[idx].file);
+  if (current && current !== im) current.classList.remove("show");
+  im.classList.add("show");
+  current = im;
+}
+next();
+setInterval(next, CONFIG.SLIDE_SECONDS * 1000);
+setInterval(() => location.reload(), 6 * 60 * 60 * 1000);   // segarkan tiap 6 jam (tanggal & memori)
+
+function matches(list, e) { return list.includes(e.code) || list.includes(e.key) || list.includes(String(e.keyCode)); }
+
+let lastCall = 0;
+function startCall() {
+  if (Date.now() - lastCall < 5000) return;                 // cegah tekan berulang
+  lastCall = Date.now();
+  const c = document.getElementById("calling");
+  c.style.display = "flex";
+  setTimeout(() => { c.style.display = "none"; }, 8000);
+  try {
+    if (window.fully && typeof fully.startIntent === "function") fully.startIntent(CONFIG.CALL_URI);
+    else location.href = CONFIG.CALL_URI;
+  } catch (err) { location.href = CONFIG.CALL_URI; }
+}
+
+document.addEventListener("keydown", (e) => {
+  if (testMode) {
+    kt.textContent = "key: " + e.key + "\ncode: " + e.code + "\nkeyCode: " + e.keyCode;
+    e.preventDefault();
+    return;
+  }
+  if (matches(CONFIG.HANGUP_KEYS, e)) return;               // tombol tutup tidak menelepon
+  if (CONFIG.CALL_KEYS.length === 0 || matches(CONFIG.CALL_KEYS, e)) { e.preventDefault(); startCall(); }
+});
+</script>
+</body>
+</html>
